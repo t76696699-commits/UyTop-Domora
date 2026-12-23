@@ -75,6 +75,19 @@ OWNERS = [
     ("Nodira Alimova", "+998 91 777 33 44")
 ]
 
+
+CT = ["modern,apartment,interior", "luxury,living,room", "modern,house,exterior", "minimalist,bedroom"]
+RT = ["living,room,interior", "living,room,interior", "minimalist,bedroom", "modern,kitchen", "modern,bathroom", "modern,balcony,city", "modern,apartment,building"]
+
+
+def lf(tags, lock, w=800, h=600):
+    return f"https://loremflickr.com/{w}/{h}/{tags}/all?lock={lock}"
+
+
+def unique_rooms(idx, rooms_set):
+    return [{"name": r["name"], "url": lf(RT[k % len(RT)], idx * 10 + k)} for k, r in enumerate(rooms_set)]
+
+
 # ====== KERAKLI SONLAR (shu yerdan o'zgartirish mumkin) ======
 COUNT_RENT = 150         # ijara
 COUNT_SALE = 350         # to'liq sotuv (tayyor)
@@ -123,10 +136,10 @@ def create_item(idx, deal_type, prop_type, build_status, title_suffix, rooms_set
         total_floors=total_floors,
         condition="Karobka (Qurilmoqda)" if build_status == "qurilmoqda" else "Yevro remont (Mebel va texnika bilan)",
         installment_info=inst_text,
-        main_image=rooms_set[1]["url"] if build_status != "qurilmoqda" else ext_img,
-        exterior_image=ext_img,
+        main_image=lf(CT[idx % 4], idx),
+        exterior_image=lf("modern,house,exterior", 5000 + idx, 900, 600),
         floorplan_image="",
-        room_images=json.dumps(rooms_set),
+        room_images=json.dumps(unique_rooms(idx, rooms_set)),
         included_items=json.dumps(items),
         room_dimensions=json.dumps(build_dimensions(area)),
         owner_verified=True,

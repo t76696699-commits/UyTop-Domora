@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <link rel="icon" href="/static/images/logo.jpeg">
     <title>UyTop — O‘zbekiston bo‘ylab uy sotuv va ijara</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
           rel="stylesheet">
-    <link rel="icon" type="image/png" href="/static/images/logo.jpeg?v=3"/>
     <style>
         :root {
             --g: rgba(255, 255, 255, .075);
@@ -165,13 +165,11 @@
         }
 
         .lg {
-            width: 30px;
-            height: 30px;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-            background: linear-gradient(145deg, #a5f3fc, #0ea5e9);
-            box-shadow: inset 0 1px 1px #fff8
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            object-fit: cover;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 4px 14px rgba(34, 211, 238, .25)
         }
 
         .search {
@@ -944,12 +942,7 @@
 <div class="orbs"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
 <header id="hd">
     <div class="nav glass pill">
-        <a class="logo" href="/">
-            <img style="width: 36px; height: 36px; object-fit: cover; border-radius: 10px; padding: 0;"
-                 src="/static/images/logo.jpeg?v=3" alt="UyTop" class="lg"
-                 style="object-fit: cover; border-radius: 10px; padding: 0;">
-            UyTop
-        </a>
+        <a class="logo" href="#"><img class="lg" src="/static/images/logo.jpeg" alt="UyTop logo">UyTop</a>
         <input id="q" class="search pill" placeholder="Viloyat, tuman yoki kalit so‘z...">
         <button class="btn pill hm" data-a="ai">✨ AI Yordamchi</button>
         <div class="seg pill hm" id="cur">
@@ -1082,20 +1075,46 @@
             lux
         });
     }
-    const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
-    const IM = {
-        liv: ['1522708323590-d24dbb6b0267', '1600210492486-724fe5c67fb0'],
-        kit: ['1556911220-e15b29be8c8f', '1556909114-f6e7ad7d3136'],
-        bed: ['1560448204-e02f11c3d0e2', '1595526114035-0d45ed16cfbf'],
-        bath: ['1584622650111-993a426fbf0a', '1552321554-5fefe8c9ef14'],
-        ext: ['1545324418-cc1a3fa10c00', '1486406146926-c627a92ad1ab', '1515263487990-61b07816b324', '1460317442991-0ec209397118'],
-        con: ['1541888946425-d81bb19240f5', '1504307651254-35680f356dfd']
+    const LF = (tags, lock, w = 800, h = 600) => `https://loremflickr.com/${w}/${h}/${tags}/all?lock=${lock}`;
+    const CT = ['modern,apartment,interior', 'luxury,living,room', 'modern,house,exterior', 'minimalist,bedroom'];
+    const byId = id => P.find(p => p.id === +id);
+    let LFOK = null;
+    const UP = ['1522708323590-d24dbb6b0267', '1600210492486-724fe5c67fb0', '1560448204-e02f11c3d0e2', '1595526114035-0d45ed16cfbf', '1556911220-e15b29be8c8f', '1556909114-f6e7ad7d3136', '1584622650111-993a426fbf0a', '1552321554-5fefe8c9ef14', '1545324418-cc1a3fa10c00', '1486406146926-c627a92ad1ab', '1515263487990-61b07816b324', '1460317442991-0ec209397118', '1600607687920-4e2a09cf159d', '1600585154340-be6161a56a0c', '1512918728675-ed5a9ecdebfd', '1560185007-cde436f6a4d0', '1585412727339-54e4bae3bbf9'];
+    const us = (k, w, h) => `https://images.unsplash.com/photo-${UP[k % UP.length]}?auto=format&fit=crop&crop=focalpoint&fp-x=${(.25 + (k * 37 % 51) / 100).toFixed(2)}&fp-y=${(.35 + (k * 53 % 31) / 100).toFixed(2)}&fp-z=${(1 + (k * 13 % 10) / 10).toFixed(1)}&w=${w}&h=${h}&q=75`;
+    const pc = (k, w, h) => `https://picsum.photos/seed/uytop${k}/${w}/${h}`;
+    const mu = p => {
+        const k = p.id * 7;
+        return LFOK === false ? [us(k, 800, 600), pc(p.id, 800, 600)] : [LF(CT[p.id % 4], p.id), us(k, 800, 600), pc(p.id, 800, 600)]
     };
-    const byId = id => P.find(p => p.id === +id), pk = (a, id) => a[id % a.length];
-    const main = p => U(p.st === 'qurilmoqda' ? pk(IM.con, p.id) : p.id % 3 === 0 ? pk(IM.ext, p.id) : pk(IM.liv, p.id));
     const GT = ['Mehmonxona', 'Oshxona', 'Yotoqxona', 'Hammom', 'Tashqi ko‘rinish'],
-        GK = ['liv', 'kit', 'bed', 'bath', 'ext'];
-    const gal = (p, i) => U(p.st === 'qurilmoqda' ? pk(IM.con, p.id + i) : pk(IM[GK[i]], p.id + i), 1200);
+        GK = ['living,room,interior', 'modern,kitchen', 'minimalist,bedroom', 'modern,bathroom', 'modern,house,exterior'];
+    const gu = (p, i) => {
+        const k = p.id * 7 + i * 3 + 1;
+        return LFOK === false ? [us(k, 1200, 675), pc(p.id * 10 + i, 1200, 675)] : [LF(GK[i], 1000 + p.id * 10 + i, 1200, 675), us(k, 1200, 675), pc(p.id * 10 + i, 1200, 675)]
+    };
+    const im = (u, x = '') => `<img ${x} src="${u[0]}" data-f="${u.slice(1).join(' ')}" alt="" onerror="fb(this)">`;
+
+    function fb(el) {
+        const f = (el.dataset.f || '').split(' ').filter(Boolean);
+        if (!f.length) {
+            el.style.visibility = 'hidden';
+            return
+        }
+        el.src = f.shift();
+        el.dataset.f = f.join(' ')
+    }
+
+    {
+        const t = new Image(), done = ok => {
+            if (LFOK !== null) return;
+            LFOK = ok;
+            if (!ok) render()
+        };
+        t.onload = () => done(true);
+        t.onerror = () => done(false);
+        t.src = LF('modern,apartment', 1, 60, 45);
+        setTimeout(() => done(false), 4000)
+    }
     const T = p => `${p.rooms} xonali ${p.st === 'qurilmoqda' ? 'bitmagan uy' : 'kvartira'}`;
     const AD = p => `${p.reg}, ${p.dist}`;
     const SL = p => ({tayyor: p.deal === 'rent' ? 'Ijara' : 'Sotuv', ipoteka: 'Ipoteka', qurilmoqda: 'Bitmagan'})[p.st];
@@ -1125,7 +1144,7 @@
 
     function card(p, i) {
         const f = S.fav.has(p.id), c = S.cmp.includes(p.id);
-        return `<article class="card glass" data-a="open" data-id="${p.id}"><div class="ph"><img loading="lazy" src="${main(p)}" alt="" onerror="this.remove()"><span class="tag t1">${SL(p)} · ${p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy'}</span><span class="tag t2">AI Moslik: ${p.ai}%</span><span class="tag t3">✓ Tekshirilgan</span><div class="acts"><button class="ic ${f ? 'on' : ''}" data-a="fav" data-id="${p.id}" aria-label="Sevimli">♥</button><button class="ic cm ${c ? 'on' : ''}" data-a="cmp" data-id="${p.id}" aria-label="Taqqoslash">⚖</button></div></div><div class="cb"><div class="price">${pr(p)}</div><div class="ti">${T(p)}</div><div class="ad">📍 ${AD(p)}</div><div class="sp"><span>${p.area} m²</span><span>${p.fl}/${p.tf} qavat</span><span>${p.rooms} xona</span></div></div></article>`
+        return `<article class="card glass" data-a="open" data-id="${p.id}"><div class="ph">${im(mu(p))}<span class="tag t1">${SL(p)} · ${p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy'}</span><span class="tag t2">AI Moslik: ${p.ai}%</span><span class="tag t3">✓ Tekshirilgan</span><div class="acts"><button class="ic ${f ? 'on' : ''}" data-a="fav" data-id="${p.id}" aria-label="Sevimli">♥</button><button class="ic cm ${c ? 'on' : ''}" data-a="cmp" data-id="${p.id}" aria-label="Taqqoslash">⚖</button></div></div><div class="cb"><div class="price">${pr(p)}</div><div class="ti">${T(p)}</div><div class="ad">📍 ${AD(p)}</div><div class="sp"><span>${p.area} m²</span><span>${p.fl}/${p.tf} qavat</span><span>${p.rooms} xona</span></div></div></article>`
     }
 
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -1157,7 +1176,7 @@
         $('#st2').textContent = S.cmp.length + '/3';
         $('#dn').textContent = S.cmp.length + '/3';
         $('#dock').classList.toggle('on', S.cmp.length > 0);
-        $('#dth').innerHTML = S.cmp.map(id => `<img src="${main(byId(id))}" alt="">`).join('')
+        $('#dth').innerHTML = S.cmp.map(id => `${im(mu(byId(id)))}`).join('')
     }
 
     function chips() {
@@ -1189,7 +1208,7 @@
 
     function detail(id) {
         const p = byId(id), cr = credit(p);
-        modal(`<div class="gal"><img id="gi" src="${gal(p, 0)}" alt=""></div><div class="tabs">${GT.map((t, i) => `<button class="chip ${i ? '' : 'on'}" data-a="gtab" data-id="${p.id}" data-i="${i}">${t}</button>`).join('')}</div>
+        modal(`<div class="gal">${im(gu(p, 0), 'id="gi"')}</div><div class="tabs">${GT.map((t, i) => `<button class="chip ${i ? '' : 'on'}" data-a="gtab" data-id="${p.id}" data-i="${i}">${t}</button>`).join('')}</div>
  <h2>${T(p)} — ${AD(p)}</h2><div class="price" style="font-size:30px;margin:4px 0">${pr(p)}</div>
  <div class="tabs"><button class="chip on" data-a="sec" data-i="0">Umumiy</button><button class="chip" data-a="sec" data-i="1">Xizmatlar</button></div>
  <div class="sec"><div class="kv"><div>Maydon<b>${p.area} m²</b></div><div>Xonalar<b>${p.rooms}</b></div><div>Qavat<b>${p.fl}/${p.tf}</b></div><div>Holati<b>${p.cond === 'jihozli' ? 'Jihozli (mebel, texnika)' : p.st === 'qurilmoqda' ? 'Karobka (qurilmoqda)' : 'Pustoy (jihozsiz)'}</b></div><div>Material<b>${p.mat}</b></div><div>AI moslik<b>${p.ai}%</b></div></div>
@@ -1245,7 +1264,7 @@
         const c = $('#chat');
         c.insertAdjacentHTML('beforeend', `<div class="msg u">${t.replace(/</g, '&lt;')}</div>`);
         const r = aiFind(t);
-        c.insertAdjacentHTML('beforeend', r.length ? `<div class="msg">${r.length} ta mos uy topdim:</div>` + r.map(p => `<div class="mini" data-a="open" data-id="${p.id}"><img src="${main(p)}" alt=""><div><b>${T(p)} · ${AD(p)}</b><br><span style="color:var(--ac)">${pr(p)}</span> · ${p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy'} · AI ${p.ai}%</div></div>`).join('') : '<div class="msg">Mos uy topilmadi. So‘rovni soddalashtiring.</div>');
+        c.insertAdjacentHTML('beforeend', r.length ? `<div class="msg">${r.length} ta mos uy topdim:</div>` + r.map(p => `<div class="mini" data-a="open" data-id="${p.id}">${im(mu(p))}<div><b>${T(p)} · ${AD(p)}</b><br><span style="color:var(--ac)">${pr(p)}</span> · ${p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy'} · AI ${p.ai}%</div></div>`).join('') : '<div class="msg">Mos uy topilmadi. So‘rovni soddalashtiring.</div>');
         c.scrollTop = c.scrollHeight
     }
 
@@ -1278,10 +1297,13 @@
         }, cmpgo: cmpModal, ai: aiModal, post: postModal,
         favs() {
             const L = P.filter(p => S.fav.has(p.id));
-            modal('<h2>Sevimlilar</h2>' + (L.length ? L.map(p => `<div class="mini" data-a="open" data-id="${p.id}"><img src="${main(p)}" alt=""><div><b>${T(p)} · ${AD(p)}</b><br><span style="color:var(--ac)">${pr(p)}</span></div></div>`).join('') : '<p style="color:var(--mut);margin-top:10px">Hali sevimli uy yo‘q. Kartadagi ♥ tugmasini bosing.</p>'))
+            modal('<h2>Sevimlilar</h2>' + (L.length ? L.map(p => `<div class="mini" data-a="open" data-id="${p.id}">${im(mu(p))}<div><b>${T(p)} · ${AD(p)}</b><br><span style="color:var(--ac)">${pr(p)}</span></div></div>`).join('') : '<p style="color:var(--mut);margin-top:10px">Hali sevimli uy yo‘q. Kartadagi ♥ tugmasini bosing.</p>'))
         },
         gtab(id, t) {
-            $('#gi').src = gal(byId(id), +t.dataset.i);
+            const g = $('#gi'), u = gu(byId(id), +t.dataset.i);
+            g.style.visibility = '';
+            g.dataset.f = u.slice(1).join(' ');
+            g.src = u[0];
             $$('[data-a=gtab]').forEach(b => b.classList.toggle('on', b === t))
         },
         sec(_, t) {
